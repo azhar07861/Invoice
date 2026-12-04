@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-asJr9wRKtyXTtHCpOk/Wq+rlY6PFjOg55m1SfLaLmUw='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Invoice Maker</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--card:#fff;--ink:#14213d;--mut:#6b7280;--acc:#14213d;--accink:#fff;--line:#dde3ec;--gold:#b8923a;--fld:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--card:#151c2e;--ink:#f3efe6;--mut:#9aa3b5;--acc:#d4af61;--accink:#14110a;--line:#26304a;--gold:#d4af61;--fld:#0a111f}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;color:#fff;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#2563eb 0,#1e40af 100%) no-repeat,#1e40af}
+@media (prefers-color-scheme:dark){body{background:linear-gradient(180deg,#0f2a63 0,#0b1f4d 100%) no-repeat,#0b1f4d}}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font:700 34px/1.1 Georgia,"Times New Roman",serif;margin:14px 0 4px}
+h1::after{content:"";display:block;width:48px;height:3px;background:var(--gold);margin-top:10px;border-radius:2px}
+p.sub{margin:12px 0 16px;opacity:.88}
+.card{background:var(--card);color:var(--ink);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px rgba(8,20,60,.28)}
+.card[hidden]{display:none}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--fld);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:76px}
+input:focus,textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,146,58,.25)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1;min-width:110px}
+button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:var(--acc);color:var(--accink);font-weight:600;cursor:pointer}
+button.alt{background:var(--fld);color:var(--ink);border:1px solid var(--line)}
+.msg{color:var(--mut);font-size:14px;min-height:20px;margin-top:8px}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px}.chk input{width:auto}.chk label{margin:0}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.it{display:grid;grid-template-columns:1fr 56px 82px 36px;gap:6px;margin-bottom:6px}
+.it input{padding:10px 8px}.it button{padding:0}
+.sw{width:34px;height:34px;min-width:34px;flex:none;border-radius:50%;padding:0;border:2px solid var(--line)}.sw.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--gold)}
+.xr{display:flex;align-items:center;gap:8px;margin:6px 0}.xr input{width:auto}.xr span{flex:1}.xr button{padding:4px 10px}
+.paper{--line:#e5e5e5;--mut:#6a6a6a;background:#fff;color:var(--pa,#14213d);border-radius:6px;padding:28px 22px 22px;position:relative;box-shadow:0 14px 40px rgba(20,33,61,.2)}
+.paper::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(90deg,var(--pa,#14213d),var(--pa,#14213d) 68%,var(--pg,#b8923a));border-radius:6px 6px 0 0}
+.paper .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.paper .biz{font:700 25px Georgia,serif}.paper .ttl{font:700 27px Georgia,serif;letter-spacing:4px;color:var(--pg,#b8923a)}
+.paper .sm{font-size:13px;color:var(--mut)}
+.paper .meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;font-size:14px}
+.paper .meta span{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
+.paper .tbl{overflow-x:auto}.paper table{width:100%;border-collapse:collapse;font-size:15px}
+.paper td,.paper th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+.paper th{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);border-bottom:1px solid var(--pg,#b8923a)}
+.paper td:last-child,.paper th:last-child,.paper .n{text-align:right}
+.paper .tot{margin-top:8px;text-align:right}
+.paper .due{font:700 25px Georgia,serif;display:inline-block;min-width:200px;border-top:2px solid var(--pg,#b8923a);padding-top:8px;margin-top:4px}
+.paper .pay{margin-top:14px;padding:10px;background:var(--pt,#faf6ec);border-left:3px solid var(--pg,#b8923a);border-radius:4px;font-size:14px}
+@media print{body{background:#fff!important}.noprint{display:none!important}main{padding:0}.card{box-shadow:none;padding:0;background:#fff}.paper{box-shadow:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="noprint"><h1>Invoice Maker</h1><p class="sub">Create a professional invoice in a minute.</p></div>
+
+<div class="card noprint">
+<div class="row" style="align-items:center"><b id="left" style="flex:2"></b><button id="haveLic" type="button" class="alt">Enter licence code</button></div>
+<div class="bar"><i id="barf"></i></div>
+</div>
+
+<div class="card noprint" id="unlock" hidden>
+<b>Unlock unlimited invoices</b>
+<div class="msg" style="margin:2px 0 6px">Paste your licence code, or contact us to buy one.</div>
+<textarea id="lic" placeholder="INV-..." autocomplete="off" spellcheck="false"></textarea>
+<div class="row" style="margin-top:10px"><button id="act" type="button">Activate</button><button id="buy" type="button" class="alt">Get a licence code</button></div>
+<div class="msg" id="lmsg"></div>
+</div>
+
+<div class="card noprint">
+<b>Your business</b>
+<label for="biz">Business name</label><input id="biz" autocomplete="organization">
+<label for="addr">Address</label><input id="addr" autocomplete="street-address">
+<label for="contact">Email / phone</label><input id="contact">
+<label for="vatno">VAT number (optional)</label><input id="vatno">
+<label for="bank">Payment details (shown on invoice)</label><input id="bank" placeholder="Sort code / account no. or payment link">
+<label for="logo">Logo (optional)</label><input id="logo" type="file" accept="image/*">
+<div class="row" style="align-items:center;margin-top:6px"><div class="msg" id="logomsg" style="margin:0"></div><button id="rmlogo" type="button" class="alt" style="flex:none;min-width:0;padding:6px 12px">Remove</button></div>
+<label>Invoice colours</label><div class="row" id="sw"></div>
+<div class="chk"><input type="checkbox" id="vat"><label for="vat">Add 20% VAT (only if VAT registered)</label></div>
+<div class="chk"><input type="checkbox" id="late"><label for="late">Customer is a business: add late payment terms</label></div>
+<div class="msg">Saved on this device only.</div>
+</div>
+
+<div class="card noprint">
+<b>Optional items</b>
+<div class="msg" style="margin:2px 0 6px">Ticked items are added to every new invoice.</div>
+<div id="xl"></div>
+<div class="row" style="margin-top:8px"><input id="xn" placeholder="e.g. Delivery" style="flex:2"><input id="xp" type="number" inputmode="decimal" step="0.01" placeholder="£" style="flex:1"><button id="xa" type="button" class="alt">Add</button></div>
+</div>
+
+<div class="card noprint">
+<b>New invoice</b>
+<label for="client">Customer name</label><input id="client">
+<label for="dd">Days to pay</label><input id="dd" type="number" inputmode="numeric" min="0" max="120" value="14">
+<label>Items</label>
+<div id="items"></div>
+<div class="row" style="margin-top:8px"><button id="addi" type="button" class="alt">Add item</button><button id="go" type="button">Create invoice</button></div>
+<div class="msg" id="msg"></div>
+</div>
+
+<div class="card" id="out" hidden>
+<div id="inv" class="paper"></div>
+<div class="row noprint" style="margin-top:12px">
+<button id="pdf" type="button">Save as PDF</button><button id="sh" type="button" class="alt">Share…</button>
+<button id="wa" type="button" class="alt">WhatsApp</button><button id="em" type="button" class="alt">Email</button>
+<button id="csv" type="button" class="alt">Save CSV</button><button id="cp" type="button" class="alt">Copy text</button>
+</div>
+<div class="msg noprint" id="msg2"></div>
+</div>
+</main>
+<noscript>This app needs JavaScript.</noscript>
+<script>
+(function(){"use strict";
+var $=function(i){return document.getElementById(i)};
+var FREE=5,CONTACT="https://wa.me/447463970561?text=Hi%20I%20would%20like%20a%20licence%20code";
+var PUB={"kty":"EC","crv":"P-256","x":"omi8LyXEAFejzpw_Pgl7tYLXgxRcU2yJLyab5HiPMh0","y":"wii4h3hGDSHL88-MqjM556LcYlRQEmiW4dqGRpGmgeE"};
+var TH=[{n:"Navy & Gold",pa:"#14213d",pg:"#b8923a",pt:"#faf6ec"},{n:"Emerald",pa:"#064e3b",pg:"#c9a227",pt:"#f0f7f4"},{n:"Burgundy",pa:"#7f1d1d",pg:"#b8923a",pt:"#fbf3f1"},{n:"Slate Blue",pa:"#1e293b",pg:"#3b82f6",pt:"#f1f5f9"},{n:"Royal Purple",pa:"#4c1d95",pg:"#d4a017",pt:"#f6f3fb"}];
+var cur=null,logo=null,extras=[];
+function g(k){try{return localStorage.getItem("im_"+k)}catch(e){return null}}
+function s(k,v){try{localStorage.setItem("im_"+k,v)}catch(e){}}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function money(n){return "£"+(Math.round(n*100)/100).toFixed(2)}
+function fmt(d){return d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}
+function note(t){$("msg2").textContent=t}
+
+/* settings */
+["biz","addr","contact","vatno","bank"].forEach(function(k){var v=g(k);if(v)$(k).value=v;$(k).addEventListener("input",function(){s(k,$(k).value)})});
+["vat","late"].forEach(function(k){$(k).checked=g(k)==="1";$(k).addEventListener("change",function(){s(k,$(k).checked?"1":"0")})});
+
+/* themes */
+function applyTh(i){var t=TH[i],st=$("inv").style;st.setProperty("--pa",t.pa);st.setProperty("--pg",t.pg);st.setProperty("--pt",t.pt);s("theme",String(i));
+Array.prototype.forEach.call(document.querySelectorAll(".sw"),function(b,j){b.className="sw"+(j===i?" on":"")})}
+TH.forEach(function(t,i){var b=document.createElement("button");b.type="button";b.className="sw";b.title=t.n;b.setAttribute("aria-label",t.n);b.style.background="linear-gradient(135deg,"+t.pa+" 55%,"+t.pg+" 55%)";b.addEventListener("click",function(){applyTh(i)});$("sw").appendChild(b)});
+applyTh(parseInt(g("theme"),10)||0);
+
+/* logo */
+try{var sl=g("logo");if(sl){logo=JSON.parse(sl);$("logomsg").textContent="Logo added."}}catch(e){}
+$("logo").addEventListener("change",function(){var f=this.files&&this.files[0];if(!f)return;
+var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,300/Math.max(im.width,im.height)),cw=Math.round(im.width*k),ch=Math.round(im.height*k),c=document.createElement("canvas");c.width=cw;c.height=ch;c.getContext("2d").drawImage(im,0,0,cw,ch);
+logo={d:c.toDataURL("image/png"),w:cw,h:ch};s("logo",JSON.stringify(logo));$("logomsg").textContent="Logo added."};im.onerror=function(){$("logomsg").textContent="Couldn’t read that image."};im.src=r.result};r.readAsDataURL(f)});
+$("rmlogo").addEventListener("click",function(){logo=null;s("logo","");$("logo").value="";$("logomsg").textContent=""});
+
+/* optional items */
+try{extras=JSON.parse(g("extras")||"[]")}catch(e){extras=[]}
+function saveX(){s("extras",JSON.stringify(extras))}
+function renderX(){var x=$("xl");x.textContent="";
+extras.forEach(function(e,i){var r=document.createElement("div");r.className="xr";var c=document.createElement("input");c.type="checkbox";c.checked=!!e.on;c.addEventListener("change",function(){e.on=c.checked;saveX()});
+var sp=document.createElement("span");sp.textContent=e.n+" · "+money(e.p);var b=document.createElement("button");b.type="button";b.className="alt";b.textContent="✕";b.setAttribute("aria-label","Remove "+e.n);b.addEventListener("click",function(){extras.splice(i,1);saveX();renderX()});
+r.appendChild(c);r.appendChild(sp);r.appendChild(b);x.appendChild(r)});
+if(!extras.length){var m=document.createElement("div");m.className="msg";m.textContent="No optional items yet. Add things like delivery or a call-out fee.";x.appendChild(m)}}
+$("xa").addEventListener("click",function(){var n=$("xn").value.trim(),p=parseFloat($("xp").value);if(!n||isNaN(p))return;extras.push({n:n,p:p,on:true});saveX();$("xn").value="";$("xp").value="";renderX()});
+renderX();
+
+/* item rows */
+function addRow(d,q,p){var r=document.createElement("div");r.className="it";
+var a=document.createElement("input");a.placeholder="Description";a.value=d||"";a.maxLength=120;
+var b=document.createElement("input");b.type="number";b.inputMode="decimal";b.min="0";b.step="any";b.placeholder="Qty";b.value=q||1;
+var c=document.createElement("input");c.type="number";c.inputMode="decimal";c.min="0";c.step="0.01";c.placeholder="£ each";c.value=p||"";
+var x=document.createElement("button");x.type="button";x.className="alt";x.textContent="✕";x.setAttribute("aria-label","Remove item");x.addEventListener("click",function(){if($("items").children.length>1)r.remove()});
+r.appendChild(a);r.appendChild(b);r.appendChild(c);r.appendChild(x);$("items").appendChild(r)}
+addRow();
+$("addi").addEventListener("click",function(){addRow()});
+
+/* licence */
+var used=parseInt(g("used"),10)||0;
+function pro(){return (Number(g("until"))||0)>Date.now()}
+function show(){var p=pro();
+$("left").textContent=p?"Pro: unlimited until "+fmt(new Date(Number(g("until")))):Math.max(0,FREE-used)+" of "+FREE+" free invoices left";
+$("barf").style.width=p?"100%":Math.max(0,Math.min(100,(FREE-used)/FREE*100))+"%";
+$("haveLic").hidden=p;$("unlock").hidden=p||used<FREE}
+function b64u(t){t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";var b=atob(t),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+async function check(code){var c=code.replace(/\s+/g,"");if(c.indexOf("INV-")!==0||c.length!==104)return null;
+var u=b64u(c.slice(4));if(u.length!==75)return null;
+var key=await crypto.subtle.importKey("jwk",PUB,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+var ok=await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,u.slice(11),u.slice(0,11));
+return ok&&(u[0]===1||u[0]===2)?{months:u[0]===2?12:1,id:c.slice(4,16)}:null}
+$("haveLic").addEventListener("click",function(){$("unlock").hidden=false;$("lic").focus()});
+$("buy").addEventListener("click",function(){window.open(CONTACT,"_blank","noopener")});
+$("act").addEventListener("click",async function(){var m=function(t){$("lmsg").textContent=t};
+try{var r=await check($("lic").value);if(!r){m("That licence code isn’t valid. Check you copied all of it.");return}
+var st=Number(g("act_"+r.id))||Date.now(),until=st+r.months*30*864e5;
+if(until<=Date.now()){m("This licence code has expired.");return}
+s("act_"+r.id,String(st));s("until",String(until));$("lic").value="";m("Activated. Thank you!");show()
+}catch(e){m("Couldn’t check the code in this browser.")}});
+
+/* invoice */
+function build(d){var vat=$("vat").checked,sub=0,rows="";
+d.items.forEach(function(it){var t=it.qty*it.price;sub+=t;rows+="<tr><td>"+esc(it.desc)+"</td><td class=n>"+it.qty+"</td><td class=n>"+money(it.price)+"</td><td>"+money(t)+"</td></tr>"});
+var v=vat?sub*0.2:0,total=sub+v,due=new Date();due.setDate(due.getDate()+d.days);
+var no="INV-"+String(d.no).padStart(4,"0"),today=fmt(new Date()),dueS=fmt(due);
+var late="";if($("late").checked){var fee=total>=10000?100:total>=1000?70:40;late="Late payment: if this invoice is not paid by the due date, we may charge statutory interest at 8% above the Bank of England base rate, plus a fixed £"+fee+" debt recovery cost, under the Late Payment of Commercial Debts (Interest) Act 1998."}
+cur={no:no,biz:$("biz").value||"Your Business",addr:$("addr").value,contact:$("contact").value,vatno:$("vatno").value,bank:$("bank").value,client:d.client,today:today,dueS:dueS,items:d.items,sub:sub,v:v,total:total,vat:vat,late:late};
+var c=cur,h="<div class=hd><div>"+(logo?"<img alt='' src='"+logo.d+"' style='max-height:46px;max-width:150px;display:block;margin-bottom:6px'>":"")+"<div class=biz>"+esc(c.biz)+"</div><div class=sm>"+esc(c.addr)+(c.contact?"<br>"+esc(c.contact):"")+(c.vatno?"<br>VAT No: "+esc(c.vatno):"")+"</div></div><div class=ttl>INVOICE</div></div>";
+h+="<div class=meta><div><span>Bill to</span><b>"+esc(c.client)+"</b></div><div><span>Invoice no.</span><b>"+no+"</b></div><div><span>Issued</span><b>"+today+"</b></div><div><span>Due</span><b>"+dueS+"</b></div></div>";
+h+="<div class=tbl><table><tr><th>Description</th><th class=n>Qty</th><th class=n>Unit</th><th>Amount</th></tr>"+rows+"</table></div>";
+h+="<div class=tot>Subtotal "+money(sub)+"<br>"+(vat?"VAT (20%) "+money(v)+"<br>":"")+"<div class=due>Total due "+money(total)+"</div></div>";
+if(c.bank)h+="<div class=pay><b>Payment details</b><br>"+esc(c.bank)+"</div>";
+if(late)h+="<div class=sm style='margin-top:14px'>"+esc(late)+"</div>";
+h+="<div class=sm style='margin-top:14px'>Payment due by "+dueS+". Thank you for your business.</div>";
+$("inv").innerHTML=h;$("out").hidden=false;$("out").scrollIntoView({behavior:"smooth"})}
+
+$("go").addEventListener("click",function(){var m=$("msg");m.textContent="";
+if(!pro()&&used>=FREE){show();$("unlock").scrollIntoView({behavior:"smooth"});return}
+var client=$("client").value.trim();if(!client){m.textContent="Enter the customer name.";return}
+var items=[];Array.prototype.forEach.call($("items").children,function(r){var i=r.querySelectorAll("input"),d=i[0].value.trim(),q=parseFloat(i[1].value),p=parseFloat(i[2].value);
+if(d&&q>0&&p>=0)items.push({desc:d,qty:q,price:p})});
+extras.forEach(function(e){if(e.on)items.push({desc:e.n,qty:1,price:e.p})});
+if(!items.length){m.textContent="Add at least one item with a quantity and price.";return}
+var days=Math.max(0,Math.min(120,parseInt($("dd").value,10)||14)),no=(parseInt(g("no"),10)||0)+1;
+build({client:client,items:items,days:days,no:no});s("no",String(no));used++;s("used",String(used));show()});
+
+/* sharing */
+function asText(){var c=cur,l=[c.biz,c.addr,c.vatno?"VAT No: "+c.vatno:"","Invoice "+c.no,"Date: "+c.today,"Due: "+c.dueS,"","Bill to: "+c.client,""].filter(function(x,i){return x||i>5});
+c.items.forEach(function(i){l.push(i.qty+" x "+i.desc+" @ "+money(i.price))});
+l.push("","Subtotal: "+money(c.sub));if(c.vat)l.push("VAT (20%): "+money(c.v));l.push("Total due: "+money(c.total));
+if(c.bank)l.push("","Pay to: "+c.bank);if(c.late)l.push("",c.late);return l.join("\n")}
+function subj(){return "Invoice "+cur.no+" from "+cur.biz}
+$("pdf").addEventListener("click",function(){note("In the print window, choose Save as PDF.");setTimeout(function(){window.print()},150)});
+$("cp").addEventListener("click",function(){try{navigator.clipboard.writeText(asText()).then(function(){note("Copied. Paste it into WhatsApp or email.")},function(){note("Couldn’t copy on this device.")})}catch(e){note("Couldn’t copy on this device.")}});
+$("wa").addEventListener("click",function(){window.open("https://wa.me/?text="+encodeURIComponent(asText()),"_blank","noopener")});
+$("em").addEventListener("click",function(){window.location.href="mailto:?subject="+encodeURIComponent(subj())+"&body="+encodeURIComponent(asText())});
+$("sh").addEventListener("click",async function(){try{if(navigator.share){await navigator.share({title:subj(),text:asText()})}else{note("Sharing isn’t supported here. Use WhatsApp, Email or Copy text.")}}catch(e){if(!e||e.name!=="AbortError")note("Couldn’t open sharing. Use Copy text.")}});
+$("csv").addEventListener("click",function(){var c=cur,tx=function(t){t=String(t);return /^[=+\-@]/.test(t)?"'"+t:t},q=function(t){return '"'+String(t).replace(/"/g,'""')+'"'},
+r=[["Invoice",c.no],["Business",tx(c.biz)],["Client",tx(c.client)],["Issued",c.today],["Due",c.dueS],[],["Description","Quantity","Unit price","Amount"]];
+c.items.forEach(function(i){r.push([tx(i.desc),i.qty,i.price.toFixed(2),(i.qty*i.price).toFixed(2)])});
+r.push([],["Subtotal","","",c.sub.toFixed(2)]);if(c.vat)r.push(["VAT (20%)","","",c.v.toFixed(2)]);r.push(["Total due","","",c.total.toFixed(2)]);
+var b=new Blob(["\ufeff"+r.map(function(a){return a.map(q).join(",")}).join("\r\n")],{type:"text/csv"}),a=document.createElement("a");
+a.href=URL.createObjectURL(b);a.download=c.no+".csv";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);note("CSV saved.")});
+show();
+})();
+</script>
+</body>
+</html>
